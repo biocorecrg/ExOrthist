@@ -66,8 +66,9 @@ workflow PREPARE {
         GENERATE_ANNOTATIONS(data_to_annotation)
     } else {
         // Sic: https://nextflow-io.github.io/patterns/optional-input/
-        data_to_annotation.map { entry ->
-            entry.add([nofile])
+        // Pass the extended tuples on: adding to the channel's lists in place raced with the process reading them
+        data_to_annotation = data_to_annotation.map { entry ->
+            entry + [[nofile]]
         }
         // data_to_annotation.view()
         GENERATE_ANNOTATIONS(data_to_annotation)
